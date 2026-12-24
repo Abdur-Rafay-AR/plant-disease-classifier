@@ -113,6 +113,53 @@ def compute_keras_gradcam(
     return heatmap.numpy().astype(np.float32)
 
 
+def compute_torch_gradcam(
+    model: object,
+    batch_tensor: np.ndarray,
+    class_index: int,
+) -> np.ndarray | None:
+    """Compute Grad-CAM spatial importance map for a PyTorch model."""
+    import torch
+
+    target_layer = getattr(model, "last_conv", None)
+    if target_layer is None:
+        return None
+
+    activations: list[torch.Tensor] = []
+    gradients: list[torch.Tensor] = []
+
+    def fwd_hook(_mod: object, _inp: object, out: torch.Tensor) -> None:
+        activations.append(out)
+
+    def bwd_hook(_mod: object, _grad_in: object, grad_out: tuple[torch.Tensor, ...]) -> None:
+        gradients.append(grad_out[0])
+
+    h_fwd = target_layer.register_forward_hook(fwd_hook)
+    h_bwd = target_layer.register_full_backward_hook(bwd_hook)
+    try:
+        model.zero_grad(set_to_none=True)
+        nchw = np.transpose(batch_tensor, (0, 3, 1, 2)).astype(np.float32)
+        tensor = torch.from_numpy(nchw).requires_grad_(True)
+        logits_or_probs = model(tensor)
+        score = logits_or_probs[0, class_index]
+        score.backward()
+
+        if not activations or not gradients:
+            return None
+
+        act = activations[0][0].detach()
+        grad = gradients[0][0].detach()
+        weights = grad.mean(dim=(1, 2), keepdim=True)
+        cam = torch.relu((weights * act).sum(dim=0))
+        max_val = float(cam.max().item())
+        if max_val > 0:
+            cam = cam / max_val
+        return cam.cpu().numpy().astype(np.float32)
+    finally:
+        h_fwd.remove()
+        h_bwd.remove()
+
+
 def compute_occlusion_saliency(
     predict_batch_fn: Callable[[np.ndarray], np.ndarray],
     batch_tensor: np.ndarray,

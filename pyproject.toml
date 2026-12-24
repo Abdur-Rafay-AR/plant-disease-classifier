@@ -35,6 +35,10 @@ dependencies = [
 tf = [
   "tensorflow>=2.13.0",
 ]
+torch = [
+  "h5py>=3.10.0",
+  "torch>=2.2.0",
+]
 onnx = [
   "onnxruntime>=1.17.0",
 ]

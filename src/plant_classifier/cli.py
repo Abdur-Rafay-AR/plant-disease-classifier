@@ -231,7 +231,22 @@ def doctor() -> None:
     catalog_path = cfg.resolve_path(cfg.disease_catalog_path)
     static_dir = find_static_dir(cfg)
 
-    tf_ok = importlib.util.find_spec("tensorflow") is not None
+    tf_spec = importlib.util.find_spec("tensorflow") is not None
+    tf_ok = False
+    tf_note = "Not installed (optional if torch+h5py installed)"
+    if tf_spec:
+        try:
+            import tensorflow  # noqa: F401
+
+            tf_ok = True
+            tf_note = "Ready for .h5/.keras inference"
+        except (ImportError, OSError) as exc:
+            tf_note = f"Installed but blocked/broken: {exc}"
+
+    torch_ok = (
+        importlib.util.find_spec("torch") is not None
+        and importlib.util.find_spec("h5py") is not None
+    )
     ort_ok = importlib.util.find_spec("onnxruntime") is not None
     model_ok = model_path.exists()
     sha_ok = model_ok and (not cfg.model.sha256 or sha256_file(model_path) == cfg.model.sha256)
@@ -248,8 +263,13 @@ def doctor() -> None:
     )
     table.add_row(
         "TensorFlow runtime",
-        "[green]OK[/green]" if tf_ok else "[yellow]MISSING[/yellow]",
-        "Required for .h5/.keras inference",
+        "[green]OK[/green]" if tf_ok else "[yellow]UNAVAILABLE[/yellow]",
+        tf_note,
+    )
+    table.add_row(
+        "PyTorch + h5py runtime",
+        "[green]OK[/green]" if torch_ok else "[yellow]MISSING[/yellow]",
+        "Loads Sequential .h5 weights + Grad-CAM without TF",
     )
     table.add_row(
         "ONNX Runtime",

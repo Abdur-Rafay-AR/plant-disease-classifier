@@ -22,17 +22,19 @@
 
 ---
 
-## Overview
+## Why This Exists
 
-Plant Disease Classifier diagnoses **38 crop–disease classes** across 14 plant species from leaf photography. It combines an EXIF-aware, RGBA-safe preprocessing pipeline, pluggable **TensorFlow/Keras** and **ONNX Runtime** inference backends, **Grad-CAM / occlusion saliency** overlays, uncertainty quantification, and an agronomic field guide into a single installable Python package with a compiled React diagnostic workbench.
+Most PlantVillage demos are thin Streamlit wrappers around `argmax(model.predict(...))`: they crash on transparent `RGBA` PNGs or EXIF-rotated phone photos, confidently misclassify non-leaf objects into one of 38 crop diseases without warning, and offer zero visual evidence of *what* the network saw. **Plant Disease Classifier** turns that baseline into a diagnostic workbench: every prediction runs through an EXIF/RGB-safe preprocessing pipeline, surfaces **calibrated uncertainty checks** (confidence, top-2 margin, and normalized Shannon entropy), renders **Grad-CAM lesion attribution maps** so you can verify the model is focusing on foliar lesions rather than background noise, and pairs the diagnosis with a structured **38-class pathology & management catalog**, multi-image **batch triage**, and a clean **two-stage transfer-learning trainer** (`MobileNetV2` / `EfficientNetB0`).
 
-### What Was Upgraded in v2.0
+---
 
-- **React 19 + TypeScript + Tailwind UI** served directly by **FastAPI**, replacing the single-file Streamlit prototype.
-- **Visual Explainability**: Real **Grad-CAM** lesion activation heatmaps on Keras CNN models (with batched occlusion sensitivity fallback on ONNX), viewed via an interactive **Split Wipe Slider**, **Opacity Overlay**, or **Side-by-Side** view.
-- **Uncertainty & Out-of-Distribution Guard**: Flags predictions when confidence, top-1 vs. top-2 margin, or normalized Shannon entropy indicates an ambiguous or non-leaf image.
-- **38-Class Pathology Catalog** ([`assets/disease_catalog.json`](assets/disease_catalog.json)): Maps every PlantVillage class to its scientific pathogen, pathogen class (`Fungal`, `Bacterial`, `Oomycete`, `Viral`, `Pest`), severity rating, visual symptoms, and management steps.
-- **Clean Transfer-Learning Pipeline**: Two-stage `MobileNetV2` / `EfficientNetB0` training with strictly unaugmented validation splits and consistent `{idx: class_name}` metadata.
+## Key Capabilities
+
+- **React 19 + TypeScript + Tailwind UI** served directly by **FastAPI** (with a prebuilt static bundle so `plant-classifier serve` works without Node.js).
+- **Visual Explainability**: Grad-CAM activation heatmaps over the final convolutional feature map for Keras models (and batched occlusion saliency for ONNX), inspectable via an interactive **Split Wipe Slider**, **Opacity Overlay**, or **Side-by-Side** view.
+- **Uncertainty & Out-of-Distribution Guard**: Flags low-certainty scans whenever top-1 confidence `< 60%`, top-2 margin `< 15%`, or normalized entropy `> 0.55`.
+- **38-Class Pathology Catalog** ([`assets/disease_catalog.json`](assets/disease_catalog.json)): Maps every PlantVillage label to its causal pathogen, pathogen class (`Fungal`, `Bacterial`, `Oomycete`, `Viral`, `Pest`), severity rating, visual symptoms, and recommended field actions.
+- **Reproducible Transfer-Learning Pipeline**: Two-stage `MobileNetV2` / `EfficientNetB0` training in [`src/plant_classifier/train.py`](src/plant_classifier/train.py) with unaugmented validation splits and consistent `{idx: class_name}` index generation.
 
 ---
 
@@ -44,10 +46,15 @@ Plant Disease Classifier diagnoses **38 crop–disease classes** across 14 plant
 git clone https://github.com/Abdur-Rafay-AR/plant-disease-classifier.git
 cd plant-disease-classifier
 
-# Core server + CLI + React UI bundle
-pip install -e .
+# Create an isolated virtual environment (recommended)
+python -m venv .venv
+# Windows: .venv\Scripts\activate
+# macOS/Linux: source .venv/bin/activate
 
-# With TensorFlow/Keras backend (for .h5 / .keras models & Grad-CAM)
+# Install core server + CLI + PyTorch-H5 loader (recommended, lightweight, works on Windows Smart App Control)
+pip install -e ".[torch]"
+
+# Or install with TensorFlow/Keras backend instead
 pip install -e ".[tf]"
 ```
 
@@ -57,19 +64,19 @@ pip install -e ".[tf]"
 plant-classifier download-model
 ```
 
-This downloads `Plant_Disease_Detection.h5` (174 MB) into `model/` and verifies its SHA-256 digest (`1cf28041d59a6b78b1fa6c263a876388d9964ee2d83eed1147e6d83f7cd06718`).
+This downloads `Plant_Disease_Detection.h5` (174 MB) into `model/` from [`Mukku27/Plant_Disease_Detection`](https://github.com/Mukku27/Plant_Disease_Detection) and verifies its SHA-256 digest (`1cf28041d59a6b78b1fa6c263a876388d9964ee2d83eed1147e6d83f7cd06718`).
 
-### 3. Launch the Workbench
+### 3. Launch & Inspect the UI
 
 ```bash
-# Live inference with downloaded model weights
+# Live inference against model/Plant_Disease_Detection.h5
 plant-classifier serve --open
 
 # Or preview the full UI/API without TensorFlow weights installed
 plant-classifier serve --demo --open
 ```
 
-On Windows, you can also double-click `run-local.cmd`.
+Then open **`http://127.0.0.1:8000`** in your browser. On Windows, you can also run `run-local.cmd` (which automatically uses `.venv\Scripts\python.exe` if present).
 
 ---
 
@@ -139,11 +146,12 @@ plant-disease-classifier/
 │   ├── cli.py                      # Typer + Rich CLI
 │   └── static/                     # Compiled React production bundle
 ├── web/                            # React 19 + TypeScript + Vite + Tailwind v4 source
-├── tests/                          # Pytest unit & FastAPI integration tests
+├── tests/                          # Pytest unit, Keras/Grad-CAM, & FastAPI integration tests
 ├── .github/workflows/ci.yml        # Ruff + pytest (Python 3.10–3.12) + Vite build
 ├── config.json
 ├── pyproject.toml
-└── run-local.cmd
+├── run-local.cmd
+└── THIRD_PARTY_NOTICES.md
 ```
 
 ---
@@ -168,10 +176,7 @@ cd web && npm install && npm run dev
 
 ---
 
-## Acknowledgments
+## Model Provenance & Attribution
 
-- Pretrained 38-class PlantVillage weights courtesy of [Mukku27/Plant_Disease_Detection](https://github.com/Mukku27/Plant_Disease_Detection).
-
-## License
-
-[MIT](LICENSE)
+- **Pretrained Weights**: The default 38-class CNN weights (`Plant_Disease_Detection.h5`, trained on the PlantVillage dataset) originate from [Mukku27/Plant_Disease_Detection](https://github.com/Mukku27/Plant_Disease_Detection) by Mukesh Vemulapalli, licensed under the **MIT License** (see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)).
+- **Original Workbench & Pipeline**: All application architecture, EXIF/RGBA preprocessing, uncertainty quantification, Grad-CAM / occlusion attribution, pathology catalog, FastAPI server, React/TypeScript UI, CLI, test suite, and the two-stage transfer-learning training pipeline in this repository are original work licensed under the [MIT License](LICENSE).
