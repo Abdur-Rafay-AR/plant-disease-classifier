@@ -6,7 +6,9 @@ import io
 
 from fastapi.testclient import TestClient
 from PIL import Image
+from typer.testing import CliRunner
 
+from plant_classifier.cli import app as cli_app
 from plant_classifier.config import load_config
 from plant_classifier.server import create_app
 
@@ -74,3 +76,14 @@ def test_predict_batch_endpoint() -> None:
     assert summary["total_images"] == 2
     assert summary["successful"] == 1
     assert summary["failed"] == 1
+
+
+def test_cli_doctor_and_classes() -> None:
+    runner = CliRunner()
+    res = runner.invoke(cli_app, ["classes", "--crop", "Tomato"])
+    assert res.exit_code == 0
+    assert "Tomato" in res.output
+
+    doc = runner.invoke(cli_app, ["doctor"])
+    assert doc.exit_code == 0
+    assert "Plant Disease Classifier" in doc.output

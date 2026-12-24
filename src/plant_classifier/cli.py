@@ -57,7 +57,7 @@ def serve(
             f"[bold]Plant Disease Classifier v{__version__}[/bold]\n"
             f"Mode: {mode_note}\n"
             f"URL:  [cyan]{url}[/cyan]",
-            border_style="emerald" if not demo else "yellow",
+            border_style="green" if not demo else "yellow",
         )
     )
     if open_browser:
