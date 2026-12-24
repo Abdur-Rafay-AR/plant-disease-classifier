@@ -1,0 +1,408 @@
+{
+  "Apple___Apple_scab": {
+    "pathogen": "Venturia inaequalis",
+    "pathogen_type": "Fungal",
+    "severity": "High",
+    "symptoms": "Olive-green to dark velvety lesions on leaves and fruit that later turn black and corky, causing premature defoliation.",
+    "management": [
+      "Rake and destroy fallen overwintered leaves to break the primary inoculum cycle.",
+      "Prune canopy for airflow to reduce leaf wetness duration.",
+      "Apply protective fungicides (e.g., captan or sulfur) from green tip through petal fall."
+    ]
+  },
+  "Apple___Black_rot": {
+    "pathogen": "Botryosphaeria obtusa",
+    "pathogen_type": "Fungal",
+    "severity": "High",
+    "symptoms": "Purple-margined 'frogeye' leaf spots with tan centers, accompanied by limb cankers and firm black fruit rot.",
+    "management": [
+      "Prune out dead wood, mummified fruit, and stem cankers during dormancy.",
+      "Sanitize pruning shears between cuts with 70% alcohol or bleach solution.",
+      "Maintain balanced tree nutrition to avoid drought or winter stress."
+    ]
+  },
+  "Apple___Cedar_apple_rust": {
+    "pathogen": "Gymnosporangium juniperi-virginianae",
+    "pathogen_type": "Fungal",
+    "severity": "Moderate",
+    "symptoms": "Bright yellow-orange spots on upper leaf surfaces that develop raised spore-producing tubes underneath.",
+    "management": [
+      "Remove nearby eastern red cedar or juniper alternate hosts within 300 m if feasible.",
+      "Plant rust-resistant apple cultivars.",
+      "Time protectant fungicides during spring telial horn gelatinization."
+    ]
+  },
+  "Apple___healthy": {
+    "pathogen": "None detected",
+    "pathogen_type": "Healthy",
+    "severity": "None",
+    "symptoms": "Uniform chlorophyll distribution with intact leaf margins and no necrotic or chlorotic lesions.",
+    "management": [
+      "Continue routine scouting during humid spring and summer periods.",
+      "Maintain drip irrigation at the root zone rather than overhead watering."
+    ]
+  },
+  "Blueberry___healthy": {
+    "pathogen": "None detected",
+    "pathogen_type": "Healthy",
+    "severity": "None",
+    "symptoms": "Vibrant green foliage free of mummy berry blight, scorch rings, or mosaic mottling.",
+    "management": [
+      "Keep soil pH acidic (4.5–5.5) and mulch root zones with pine bark.",
+      "Inspect new shoot tips weekly during bloom."
+    ]
+  },
+  "Cherry_(including_sour)___Powdery_mildew": {
+    "pathogen": "Podosphaera clandestina",
+    "pathogen_type": "Fungal",
+    "severity": "Moderate",
+    "symptoms": "White, powdery superficial mycelium on young leaves causing upward leaf curling, distortion, and stunted shoots.",
+    "management": [
+      "Prune vigorous water sprouts that harbor dense, shaded tissue.",
+      "Avoid excessive nitrogen fertilization late in the season.",
+      "Apply wettable sulfur or potassium bicarbonate at early symptom onset."
+    ]
+  },
+  "Cherry_(including_sour)___healthy": {
+    "pathogen": "None detected",
+    "pathogen_type": "Healthy",
+    "severity": "None",
+    "symptoms": "Clean, flat leaf blade without powdery patches, shot-hole lesions, or leaf curl.",
+    "management": [
+      "Maintain open-vase pruning for light penetration and rapid morning drying.",
+      "Monitor undersides of young leaves after warm, dry days followed by high humidity."
+    ]
+  },
+  "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot": {
+    "pathogen": "Cercospora zeae-maydis",
+    "pathogen_type": "Fungal",
+    "severity": "High",
+    "symptoms": "Rectangular, matchstick-shaped gray-tan lesions strictly bounded by parallel leaf veins.",
+    "management": [
+      "Rotate out of continuous corn for at least 1–2 seasons and incorporate crop residue.",
+      "Select hybrids with strong Gray Leaf Spot resistance ratings.",
+      "Consider targeted strobilurin/triazole fungicide at VT–R1 if lower-canopy pressure is high."
+    ]
+  },
+  "Corn_(maize)___Common_rust_": {
+    "pathogen": "Puccinia sorghi",
+    "pathogen_type": "Fungal",
+    "severity": "Moderate",
+    "symptoms": "Cinnamon-brown pustules (uredinia) scattered across both upper and lower leaf surfaces that rupture the epidermis.",
+    "management": [
+      "Prioritize resistant sweet and field corn hybrids.",
+      "Scout early-planted or late-planted stands during cool, humid weather (15–25 °C).",
+      "Apply foliar fungicide only if pustules appear on upper leaves before silking."
+    ]
+  },
+  "Corn_(maize)___Northern_Leaf_Blight": {
+    "pathogen": "Exserohilum turcicum",
+    "pathogen_type": "Fungal",
+    "severity": "High",
+    "symptoms": "Long, elliptical, cigar-shaped grayish-green to tan lesions (2.5–15 cm) not restricted by leaf veins.",
+    "management": [
+      "Use hybrids carrying Ht resistance genes suited to local pathogen races.",
+      "Rotate crops and manage surface residue in high-risk fields.",
+      "Protect the ear leaf and upper canopy between tasseling and silking."
+    ]
+  },
+  "Corn_(maize)___healthy": {
+    "pathogen": "None detected",
+    "pathogen_type": "Healthy",
+    "severity": "None",
+    "symptoms": "Deep green, turgid leaf lamina free of cigar-shaped blights, pustules, or interveinal gray streaks.",
+    "management": [
+      "Scout lower canopy weekly from V8 through grain fill.",
+      "Ensure adequate nitrogen and potassium to support stalk and leaf integrity."
+    ]
+  },
+  "Grape___Black_rot": {
+    "pathogen": "Guignardia bidwellii",
+    "pathogen_type": "Fungal",
+    "severity": "High",
+    "symptoms": "Tan circular leaf spots with dark reddish-brown borders and tiny black pycnidia fruiting bodies arranged in rings.",
+    "management": [
+      "Remove all mummified berries from vines and vineyard floor during winter pruning.",
+      "Train shoots cleanly to maximize air movement through the fruiting zone.",
+      "Apply protectant sprays from bud break through 4 weeks post-bloom."
+    ]
+  },
+  "Grape___Esca_(Black_Measles)": {
+    "pathogen": "Phaeoacremonium / Phaeomoniella complex",
+    "pathogen_type": "Fungal",
+    "severity": "Critical",
+    "symptoms": "Characteristic 'tiger-stripe' interveinal chlorosis and necrosis bordered by dark red or yellow bands on leaves.",
+    "management": [
+      "Protect large pruning wounds immediately with wound sealant or biological Trichoderma paste.",
+      "Prune late in dormancy when sap bleeding reduces spore entry.",
+      "Mark symptomatic vines and excise necrotic trunk tissue or retrain healthy suckers."
+    ]
+  },
+  "Grape___Leaf_blight_(Isariopsis_Leaf_Spot)": {
+    "pathogen": "Pseudocercospora vitis",
+    "pathogen_type": "Fungal",
+    "severity": "Moderate",
+    "symptoms": "Irregular dark brown to purplish-black blotches that coalesce across older leaves late in the season.",
+    "management": [
+      "Remove severely infected lower leaves and clear fallen vineyard debris.",
+      "Avoid dense canopy shading via summer shoot positioning.",
+      "Use copper-based or broad-spectrum post-bloom fungicides where endemic."
+    ]
+  },
+  "Grape___healthy": {
+    "pathogen": "None detected",
+    "pathogen_type": "Healthy",
+    "severity": "None",
+    "symptoms": "Lobed green foliage without tiger-striping, pycnidia-studded spots, or marginal scorch.",
+    "management": [
+      "Maintain balanced canopy vigor and regular shoot thinning.",
+      "Monitor microclimate humidity inside the cluster zone."
+    ]
+  },
+  "Orange___Haunglongbing_(Citrus_greening)": {
+    "pathogen": "Candidatus Liberibacter asiaticus",
+    "pathogen_type": "Bacterial",
+    "severity": "Critical",
+    "symptoms": "Asymmetrical blotchy mottling across leaf midribs distinct from symmetric nutrient deficiency, paired with lopsided bitter fruit.",
+    "management": [
+      "Confirm diagnosis via PCR testing with local agricultural extension services immediately.",
+      "Control Asian citrus psyllid vectors aggressively to prevent orchard-wide spread.",
+      "Remove confirmed infected trees promptly to protect neighboring healthy citrus."
+    ]
+  },
+  "Peach___Bacterial_spot": {
+    "pathogen": "Xanthomonas arboricola pv. pruni",
+    "pathogen_type": "Bacterial",
+    "severity": "High",
+    "symptoms": "Angular water-soaked leaf lesions that turn purple-black and drop out, leaving a ragged 'shot-hole' appearance.",
+    "management": [
+      "Plant tolerant peach cultivars on sites protected from windblown sand.",
+      "Apply dormant/delayed-dormant copper sprays and avoid high-nitrogen excess.",
+      "Avoid overhead irrigation that splashes bacteria onto wet foliage."
+    ]
+  },
+  "Peach___healthy": {
+    "pathogen": "None detected",
+    "pathogen_type": "Healthy",
+    "severity": "None",
+    "symptoms": "Lanceolate green leaves free of shot-hole perforations, blistering, or bacterial ooze.",
+    "management": [
+      "Maintain open-center pruning and balanced spring fertilization.",
+      "Inspect young leaves after wind-driven rain events."
+    ]
+  },
+  "Pepper,_bell___Bacterial_spot": {
+    "pathogen": "Xanthomonas euvesicatoria / X. perforans",
+    "pathogen_type": "Bacterial",
+    "severity": "High",
+    "symptoms": "Small water-soaked spots on lower leaf undersides that turn dark brown with yellow halos, triggering heavy leaf drop.",
+    "management": [
+      "Use certified pathogen-free or hot-water-treated seed and clean transplants.",
+      "Avoid working in fields while foliage is wet with dew or rain.",
+      "Rotate solanaceous crops for 2–3 years and apply fixed copper + mancozeb tank mixes."
+    ]
+  },
+  "Pepper,_bell___healthy": {
+    "pathogen": "None detected",
+    "pathogen_type": "Healthy",
+    "severity": "None",
+    "symptoms": "Glossy, unblemished leaves with no water-soaked lesions or premature abscission.",
+    "management": [
+      "Use drip irrigation and plastic/organic mulch to minimize soil splash.",
+      "Sanitize stakes and cages between growing seasons."
+    ]
+  },
+  "Potato___Early_blight": {
+    "pathogen": "Alternaria solani",
+    "pathogen_type": "Fungal",
+    "severity": "Moderate",
+    "symptoms": "Dark brown lesions with concentric 'bullseye' rings and yellow chlorotic halos, starting on older lower leaves.",
+    "management": [
+      "Maintain adequate nitrogen and potassium fertility—stressed plants succumb faster.",
+      "Rotate away from potato/tomato for 2–3 years and eliminate volunteer hosts.",
+      "Apply protectant fungicides prior to row closure when lower leaves show early rings."
+    ]
+  },
+  "Potato___Late_blight": {
+    "pathogen": "Phytophthora infestans",
+    "pathogen_type": "Oomycete",
+    "severity": "Critical",
+    "symptoms": "Rapidly expanding water-soaked dark blotches bordered by pale green halos and white cottony sporulation on leaf undersides.",
+    "management": [
+      "Destroy infected cull piles and volunteer potato plants immediately.",
+      "Apply oomycete-specific fungicides immediately during cool, wet weather.",
+      "Kill vines 2–3 weeks before harvest if late blight is active to protect tubers."
+    ]
+  },
+  "Potato___healthy": {
+    "pathogen": "None detected",
+    "pathogen_type": "Healthy",
+    "severity": "None",
+    "symptoms": "Compound dark green leaflets without concentric target rings or water-soaked marginal blight.",
+    "management": [
+      "Hill soil properly around stems and irrigate early in the day so foliage dries fast.",
+      "Track local late-blight weather alerts during cool, humid periods."
+    ]
+  },
+  "Raspberry___healthy": {
+    "pathogen": "None detected",
+    "pathogen_type": "Healthy",
+    "severity": "None",
+    "symptoms": "Serrated green leaves free of rust pustules, cane blight necrosis, or mosaic yellowing.",
+    "management": [
+      "Thin floricanes after harvest and trellis primocanes for strong air circulation.",
+      "Keep rows weed-free to reduce humidity around the lower crown."
+    ]
+  },
+  "Soybean___healthy": {
+    "pathogen": "None detected",
+    "pathogen_type": "Healthy",
+    "severity": "None",
+    "symptoms": "Trifoliate leaves with even green coloration and no rust pustules, frogeye spots, or bacterial pustules.",
+    "management": [
+      "Maintain multi-year crop rotation with non-legume crops.",
+      "Scout pod-fill stages for foliar disease pressure."
+    ]
+  },
+  "Squash___Powdery_mildew": {
+    "pathogen": "Podosphaera xanthii",
+    "pathogen_type": "Fungal",
+    "severity": "Moderate",
+    "symptoms": "Talcum-like white circular fungal colonies across upper and lower leaf surfaces, leading to early leaf senescence.",
+    "management": [
+      "Select powdery-mildew-tolerant cucurbit varieties and space plants generously.",
+      "Remove heavily coated lower leaves without exposing fruit to sunscald.",
+      "Rotate sulfur, horticultural oils, or targeted fungicides to prevent resistance."
+    ]
+  },
+  "Strawberry___Leaf_scorch": {
+    "pathogen": "Diplocarpon earliana",
+    "pathogen_type": "Fungal",
+    "severity": "Moderate",
+    "symptoms": "Numerous small purplish blotches without white centers that merge, turning entire leaves reddish-brown and crisp.",
+    "management": [
+      "Renovate beds after harvest and remove older infected foliage.",
+      "Avoid overhead sprinkler irrigation at dusk; use drip lines instead.",
+      "Plant certified disease-free crowns in well-drained beds."
+    ]
+  },
+  "Strawberry___healthy": {
+    "pathogen": "None detected",
+    "pathogen_type": "Healthy",
+    "severity": "None",
+    "symptoms": "Turgid trifoliate leaves with clean serrated edges and no purple blotching or scorch.",
+    "management": [
+      "Apply clean straw mulch beneath crowns to prevent soil-borne spore splash.",
+      "Maintain proper spacing between daughter runners."
+    ]
+  },
+  "Tomato___Bacterial_spot": {
+    "pathogen": "Xanthomonas spp.",
+    "pathogen_type": "Bacterial",
+    "severity": "High",
+    "symptoms": "Greasy, dark brown-to-black circular leaf spots (<3 mm) often coalescing and causing yellowing and defoliation.",
+    "management": [
+      "Start with clean seed/transplants and disinfect greenhouse benches.",
+      "Avoid pruning or harvesting when vines are wet.",
+      "Rotate out of tomatoes/peppers for 3 years and bury or remove crop debris."
+    ]
+  },
+  "Tomato___Early_blight": {
+    "pathogen": "Alternaria linariae / A. solani",
+    "pathogen_type": "Fungal",
+    "severity": "Moderate",
+    "symptoms": "Dark concentric 'target-board' rings surrounded by yellow chlorotic halos, progressing upward from the oldest leaves.",
+    "management": [
+      "Mulch soil base and prune lowest 20–30 cm of foliage to block soil splash.",
+      "Stake or cage plants to improve canopy airflow.",
+      "Apply preventive fungicides (chlorothalonil or copper) at early lower-leaf symptoms."
+    ]
+  },
+  "Tomato___Late_blight": {
+    "pathogen": "Phytophthora infestans",
+    "pathogen_type": "Oomycete",
+    "severity": "Critical",
+    "symptoms": "Large irregular olive-black water-soaked lesions with pale green borders and white downy growth under leaves in humid weather.",
+    "management": [
+      "Isolate or remove infected plants immediately in home gardens to halt airborne sporangia.",
+      "Never compost late-blight-infected foliage; bag and dispose of debris.",
+      "Use targeted oomycete protectants ahead of prolonged cool, rainy weather."
+    ]
+  },
+  "Tomato___Leaf_Mold": {
+    "pathogen": "Passalora fulva (Fulvia fulva)",
+    "pathogen_type": "Fungal",
+    "severity": "Moderate",
+    "symptoms": "Pale yellow-green spots on upper leaf surfaces matched directly underneath by olive-green to velvety purple-brown mold.",
+    "management": [
+      "Ventilate greenhouses/high tunnels to keep relative humidity below 85%.",
+      "Water early in the morning at soil level and prune suckers for airflow.",
+      "Grow Cf-gene resistant tomato varieties in covered structures."
+    ]
+  },
+  "Tomato___Septoria_leaf_spot": {
+    "pathogen": "Septoria lycopersici",
+    "pathogen_type": "Fungal",
+    "severity": "High",
+    "symptoms": "Dense clusters of small circular spots (2–5 mm) with dark brown borders and tan-gray centers dotted with black pycnidia.",
+    "management": [
+      "Remove infected lower leaves promptly and mulch beneath plants.",
+      "Control solanaceous weeds (e.g., horsenettle, nightshade) around field margins.",
+      "Rotate crops and avoid overhead watering."
+    ]
+  },
+  "Tomato___Spider_mites Two-spotted_spider_mite": {
+    "pathogen": "Tetranychus urticae",
+    "pathogen_type": "Pest",
+    "severity": "Moderate",
+    "symptoms": "Fine pale stippling across upper leaves, bronzing foliage, and delicate silk webbing on undersides during hot, dry conditions.",
+    "management": [
+      "Inspect leaf undersides with a 10x hand lens for mites and fine webbing.",
+      "Avoid broad-spectrum pyrethroids that wipe out natural predatory mites.",
+      "Rinse undersides or apply insecticidal soap, horticultural oil, or predatory Phytoseiulus."
+    ]
+  },
+  "Tomato___Target_Spot": {
+    "pathogen": "Corynespora cassiicola",
+    "pathogen_type": "Fungal",
+    "severity": "Moderate",
+    "symptoms": "Small pinpoint necrotic spots that expand into zonate brown lesions with light centers and dark margins, causing premature leaf drop.",
+    "management": [
+      "Increase plant spacing and prune lower canopy to lower leaf wetness.",
+      "Remove infected plant debris immediately after final harvest.",
+      "Rotate fungicides from different FRAC groups when humidity stays high."
+    ]
+  },
+  "Tomato___Tomato_Yellow_Leaf_Curl_Virus": {
+    "pathogen": "Begomovirus (TYLCV)",
+    "pathogen_type": "Viral",
+    "severity": "Critical",
+    "symptoms": "Severe upward cupping/curling of small, thick, leathery leaves with pronounced yellowing along leaf margins and stunted growth.",
+    "management": [
+      "Rogue and bag infected plants early—viral infections cannot be cured chemically.",
+      "Manage silverleaf whitefly (Bemisia tabaci) vectors with reflective mulches and fine netting.",
+      "Plant Ty-gene resistant tomato cultivars in endemic regions."
+    ]
+  },
+  "Tomato___Tomato_mosaic_virus": {
+    "pathogen": "Tobamovirus (ToMV)",
+    "pathogen_type": "Viral",
+    "severity": "High",
+    "symptoms": "Alternating light and dark green mosaic mottling with fern-like leaf narrowing and distortion.",
+    "management": [
+      "Remove symptomatic plants immediately; wash hands and tools with 10% skim milk or TSP/detergent.",
+      "Avoid tobacco handling near plants, as tobamoviruses transmit mechanically.",
+      "Use certified virus-indexed seed and Tm-2^2 resistant hybrids."
+    ]
+  },
+  "Tomato___healthy": {
+    "pathogen": "None detected",
+    "pathogen_type": "Healthy",
+    "severity": "None",
+    "symptoms": "Vigorous compound leaves with uniform green tone and no stippling, mosaic mottling, or concentric lesions.",
+    "management": [
+      "Prune lower leaves once plants exceed 60 cm and mulch to prevent soil-borne spore splash.",
+      "Water consistently at the base to support steady fruit and foliage health."
+    ]
+  }
+}

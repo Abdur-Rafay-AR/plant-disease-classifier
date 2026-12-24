@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="12" y1="12" x2="116" y2="116" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B2E22" />
+      <stop offset="100%" stop-color="#071912" />
+    </linearGradient>
+    <linearGradient id="leaf" x1="36" y1="28" x2="94" y2="96" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34D399" />
+      <stop offset="100%" stop-color="#059669" />
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="116" height="116" rx="28" fill="url(#bg)" stroke="#10B981" stroke-opacity="0.35" stroke-width="2" />
+  <path d="M24 40V26a2 2 0 0 1 2-2h14M104 40V26a2 2 0 0 0-2-2H88M24 88v14a2 2 0 0 0 2 2h14M104 88v14a2 2 0 0 1-2 2H88" stroke="#34D399" stroke-opacity="0.55" stroke-width="3" stroke-linecap="round" />
+  <path d="M92 34C63 34 40 53 38 82c12 10 34 8 46-6 10-12 11-28 8-42Z" fill="url(#leaf)" />
+  <path d="M35 93c11-16 25-31 44-44" stroke="#ECFDF5" stroke-width="3" stroke-linecap="round" />
+  <path d="M51 73l14-3M59 63l12-3M49 75l-2-11" stroke="#ECFDF5" stroke-opacity="0.7" stroke-width="2.2" stroke-linecap="round" />
+  <circle cx="80" cy="48" r="4" fill="#ECFDF5" />
+</svg>
