@@ -165,7 +165,10 @@ class PlantDiseasePredictor:
         margin = max(0.0, best_prob - second_prob)
         norm_entropy = _normalized_entropy(probs)
 
-        is_uncertain, reason = self._assess_uncertainty(best_prob, margin, norm_entropy)
+        is_calibrated = self.calibration.calibrated and not self.backend.is_demo
+        is_uncertain, reason = self._assess_uncertainty(
+            best_prob, margin, norm_entropy, is_calibrated=is_calibrated
+        )
 
         top_candidates: list[RankedCandidate] = []
         for idx_np in sorted_indices[:k]:
@@ -214,7 +217,7 @@ class PlantDiseasePredictor:
             latency_ms=elapsed_ms,
             backend_name=self.backend.name,
             is_demo=self.backend.is_demo,
-            is_calibrated=self.calibration.calibrated and not self.backend.is_demo,
+            is_calibrated=is_calibrated,
             temperature=self.calibration.temperature if not self.backend.is_demo else 1.0,
             image_width=prep.original_width,
             image_height=prep.original_height,
@@ -230,6 +233,8 @@ class PlantDiseasePredictor:
         confidence: float,
         margin: float,
         norm_entropy: float,
+        *,
+        is_calibrated: bool,
     ) -> tuple[bool, str | None]:
         pred_cfg = self.config.prediction
         reasons: list[str] = []
@@ -241,6 +246,15 @@ class PlantDiseasePredictor:
             reasons.append(f"top-2 margin {margin:.1%} is narrow")
         if norm_entropy > pred_cfg.entropy_threshold:
             reasons.append(f"normalized entropy {norm_entropy:.2f} indicates diffuse probabilities")
+
+        if not is_calibrated and not self.backend.is_demo:
+            base = (
+                "Uncalibrated weights: raw softmax/entropy cannot verify certainty without a "
+                "validation calibration profile (model/calibration.json)."
+            )
+            if reasons:
+                return True, base + " Additionally, " + "; ".join(reasons) + "."
+            return True, base
 
         if reasons:
             return (

@@ -174,6 +174,7 @@ def test_calibration_json_scales_real_h5_logits_end_to_end(tmp_path: Path) -> No
     res_cal = pred_cal.predict(raw_bytes, include_explainability=False)
 
     assert res_uncal.is_calibrated is False
+    assert res_uncal.is_uncertain is True
     assert res_cal.is_calibrated is True
     assert res_cal.temperature == 4.0
     assert res_cal.confidence < res_uncal.confidence

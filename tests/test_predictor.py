@@ -9,6 +9,7 @@ import numpy as np
 from PIL import Image
 
 from plant_classifier.batch import render_markdown_report, run_batch_folder, summarize_results
+from plant_classifier.calibration import CalibrationProfile
 from plant_classifier.config import load_config
 from plant_classifier.gradcam import compute_occlusion_saliency
 from plant_classifier.predictor import PlantDiseasePredictor
@@ -49,11 +50,16 @@ def test_predictor_confident_prediction_and_explainability() -> None:
     probs[37] = 0.963  # Tomato___healthy
     probs = probs / probs.sum()
 
-    predictor = PlantDiseasePredictor(config=cfg, backend=_StubBackend(probs))
+    predictor = PlantDiseasePredictor(
+        config=cfg,
+        backend=_StubBackend(probs),
+        calibration=CalibrationProfile(calibrated=True, temperature=1.0),
+    )
     result = predictor.predict(_make_png_bytes(), include_explainability=True, top_k=5)
 
     assert result.raw_class == "Tomato___healthy"
     assert result.knowledge.is_healthy is True
+    assert result.is_calibrated is True
     assert result.is_uncertain is False
     assert len(result.top_predictions) == 5
     assert result.explainability_method == "occlusion"
@@ -61,10 +67,33 @@ def test_predictor_confident_prediction_and_explainability() -> None:
     assert result.overlay_data_url.startswith("data:image/png;base64,")
 
 
+def test_uncalibrated_predictor_fails_closed_even_at_high_softmax() -> None:
+    cfg = load_config()
+    probs = np.full(38, 1e-5, dtype=np.float32)
+    probs[37] = 0.999
+    probs = probs / probs.sum()
+
+    predictor = PlantDiseasePredictor(
+        config=cfg,
+        backend=_StubBackend(probs),
+        calibration=CalibrationProfile(calibrated=False, temperature=1.0),
+    )
+    result = predictor.predict(_make_png_bytes(), include_explainability=False)
+
+    assert result.is_calibrated is False
+    assert result.is_uncertain is True
+    assert result.uncertainty_reason is not None
+    assert "Uncalibrated weights" in result.uncertainty_reason
+
+
 def test_predictor_flags_uncertain_uniform_distribution() -> None:
     cfg = load_config()
     probs = np.full(38, 1.0 / 38.0, dtype=np.float32)
-    predictor = PlantDiseasePredictor(config=cfg, backend=_StubBackend(probs))
+    predictor = PlantDiseasePredictor(
+        config=cfg,
+        backend=_StubBackend(probs),
+        calibration=CalibrationProfile(calibrated=True, temperature=1.0),
+    )
     result = predictor.predict(_make_png_bytes(), include_explainability=False)
 
     assert result.is_uncertain is True

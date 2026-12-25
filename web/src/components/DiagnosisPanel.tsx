@@ -136,17 +136,19 @@ export function DiagnosisPanel({ result }: DiagnosisPanelProps) {
           <MetricTile label="Latency" value={`${result.latency_ms.toFixed(0)} ms`} />
         </div>
 
-        {result.is_uncertain && result.uncertainty_reason && (
-          <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-amber-500/35 bg-amber-500/10 p-3 text-xs text-amber-200">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
-            <div>
-              <div className="font-semibold text-amber-300">Uncertainty Flag Triggered</div>
-              <p className="mt-0.5 leading-relaxed text-amber-200/90">
-                {result.uncertainty_reason}
-              </p>
+        {result.is_uncertain &&
+          result.uncertainty_reason &&
+          (!uncalibrated || result.uncertainty_reason.includes("Additionally,")) && (
+            <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-amber-500/35 bg-amber-500/10 p-3 text-xs text-amber-200">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+              <div>
+                <div className="font-semibold text-amber-300">Uncertainty Flag Triggered</div>
+                <p className="mt-0.5 leading-relaxed text-amber-200/90">
+                  {result.uncertainty_reason}
+                </p>
+              </div>
             </div>
-          </div>
-        )}
+          )}
       </div>
 
       <div className="rounded-2xl border border-zinc-800/90 bg-[#101714] p-4 shadow-lg">

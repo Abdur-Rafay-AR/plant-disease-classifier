@@ -206,7 +206,7 @@ export function BatchView() {
                         </span>
                       ) : item.is_uncertain ? (
                         <span className="rounded bg-amber-500/15 px-2 py-0.5 text-amber-300">
-                          Uncertain
+                          {item.is_calibrated || item.is_demo ? "Uncertain" : "Uncalibrated"}
                         </span>
                       ) : item.is_healthy ? (
                         <span className="rounded bg-emerald-500/15 px-2 py-0.5 text-emerald-300">
