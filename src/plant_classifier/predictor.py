@@ -10,7 +10,12 @@ from dataclasses import dataclass
 import numpy as np
 
 from plant_classifier.backends import InferenceBackend, create_backend
-from plant_classifier.calibration import CalibrationProfile, load_calibration, scale_probabilities
+from plant_classifier.calibration import (
+    CalibrationProfile,
+    load_calibration,
+    scale_probabilities,
+    softmax_with_temperature,
+)
 from plant_classifier.config import AppConfig, load_config
 from plant_classifier.gradcam import render_heatmap_overlay
 from plant_classifier.knowledge import DiseaseKnowledge, KnowledgeBase
@@ -139,12 +144,16 @@ class PlantDiseasePredictor:
         target_size = self.backend.input_size or self.config.model.input_size
         prep = preprocess_image(source, target_size=target_size)
 
-        raw_probs = self.backend.predict_batch(prep.batch_tensor)[0]
-        probs = (
-            scale_probabilities(raw_probs, self.calibration.temperature)
-            if self.calibration.calibrated and not self.backend.is_demo
-            else raw_probs
-        )
+        if self.calibration.calibrated and not self.backend.is_demo:
+            logits_fn = getattr(self.backend, "predict_logits_batch", None)
+            if callable(logits_fn):
+                raw_logits = logits_fn(prep.batch_tensor)[0]
+                probs = softmax_with_temperature(raw_logits, self.calibration.temperature)
+            else:
+                raw_probs = self.backend.predict_batch(prep.batch_tensor)[0]
+                probs = scale_probabilities(raw_probs, self.calibration.temperature)
+        else:
+            probs = self.backend.predict_batch(prep.batch_tensor)[0]
         k = max(1, min(top_k or self.config.prediction.top_k, len(probs)))
 
         sorted_indices = np.argsort(probs)[::-1]

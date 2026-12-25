@@ -2,7 +2,6 @@ import {
   AlertTriangle,
   CheckCircle2,
   Download,
-  Info,
   Microscope,
   ShieldAlert,
   Stethoscope,
@@ -23,6 +22,7 @@ const SEVERITY_BADGE: Record<string, string> = {
 export function DiagnosisPanel({ result }: DiagnosisPanelProps) {
   const { pathology } = result;
   const healthy = result.is_healthy;
+  const uncalibrated = !result.is_calibrated && !result.is_demo;
 
   const exportJson = () => {
     const blob = new Blob([JSON.stringify(result, null, 2)], {
@@ -36,19 +36,45 @@ export function DiagnosisPanel({ result }: DiagnosisPanelProps) {
     URL.revokeObjectURL(url);
   };
 
+  const cardSurface = uncalibrated
+    ? "border-amber-500/35 bg-gradient-to-br from-amber-950/20 to-[#101714]"
+    : healthy
+      ? "border-emerald-500/30 bg-gradient-to-br from-emerald-950/50 to-[#101714]"
+      : "border-rose-500/30 bg-gradient-to-br from-rose-950/35 to-[#101714]";
+
   return (
     <div className="space-y-4">
-      <div
-        className={`rounded-2xl border p-5 shadow-lg ${
-          healthy
-            ? "border-emerald-500/30 bg-gradient-to-br from-emerald-950/50 to-[#101714]"
-            : "border-rose-500/30 bg-gradient-to-br from-rose-950/35 to-[#101714]"
-        }`}
-      >
+      {uncalibrated && (
+        <div className="flex items-start gap-3 rounded-2xl border-2 border-amber-500/55 bg-amber-500/15 p-4 text-xs text-amber-100 shadow-lg">
+          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-400" />
+          <div>
+            <div className="text-sm font-bold tracking-tight text-amber-300">
+              Uncalibrated Model — Scores Are Not Reliable Confidence Signals
+            </div>
+            <p className="mt-1 leading-relaxed text-amber-100/90">
+              The shipped PlantVillage weights were trained on uniform lab-background leaves without
+              temperature scaling and can output 96–100% raw softmax scores even on blurry noise or
+              off-domain photos. Treat the class below as an unverified candidate match—inspect the
+              Grad-CAM overlay or calibrate/retrain with{" "}
+              <code className="rounded bg-black/35 px-1.5 py-0.5 font-mono text-amber-200">
+                plant-classifier train
+              </code>
+              .
+            </p>
+          </div>
+        </div>
+      )}
+
+      <div className={`rounded-2xl border p-5 shadow-lg ${cardSurface}`}>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              {healthy ? (
+              {uncalibrated ? (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/40 bg-amber-500/15 px-2.5 py-0.5 text-xs font-medium text-amber-300">
+                  <AlertTriangle className="h-3.5 w-3.5" />
+                  {healthy ? "Unverified Candidate (Healthy Class)" : "Unverified Candidate Match"}
+                </span>
+              ) : healthy ? (
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-0.5 text-xs font-medium text-emerald-300">
                   <CheckCircle2 className="h-3.5 w-3.5" />
                   Healthy Foliage
@@ -64,10 +90,12 @@ export function DiagnosisPanel({ result }: DiagnosisPanelProps) {
               </span>
               <span
                 className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${
-                  SEVERITY_BADGE[pathology.severity] ?? SEVERITY_BADGE.Moderate
+                  uncalibrated
+                    ? "border-zinc-700 bg-zinc-900/80 text-zinc-400"
+                    : SEVERITY_BADGE[pathology.severity] ?? SEVERITY_BADGE.Moderate
                 }`}
               >
-                Severity: {pathology.severity}
+                {uncalibrated ? `Class Severity: ${pathology.severity} (ref)` : `Severity: ${pathology.severity}`}
               </span>
             </div>
 
@@ -91,29 +119,22 @@ export function DiagnosisPanel({ result }: DiagnosisPanelProps) {
 
         <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
           <MetricTile
-            label={result.is_calibrated ? "Confidence" : "Raw Softmax"}
+            label={result.is_calibrated ? "Confidence" : "Raw Softmax (Uncal.)"}
             value={`${result.confidence_pct.toFixed(1)}%`}
+            muted={uncalibrated}
           />
-          <MetricTile label="Top-2 Margin" value={`${(result.margin * 100).toFixed(1)}%`} />
+          <MetricTile
+            label={result.is_calibrated ? "Top-2 Margin" : "Raw Margin"}
+            value={`${(result.margin * 100).toFixed(1)}%`}
+            muted={uncalibrated}
+          />
           <MetricTile
             label={result.is_calibrated ? "Norm. Entropy" : "Raw Entropy"}
             value={result.normalized_entropy.toFixed(2)}
+            muted={uncalibrated}
           />
           <MetricTile label="Latency" value={`${result.latency_ms.toFixed(0)} ms`} />
         </div>
-
-        {!result.is_calibrated && !result.is_demo && (
-          <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-zinc-700/80 bg-zinc-900/80 p-3 text-xs text-zinc-300">
-            <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
-            <div>
-              <span className="font-semibold text-amber-300">Uncalibrated Upstream Weights: </span>
-              The shipped PlantVillage CNN was trained on uniform lab-background leaf photos without
-              temperature scaling. Raw softmax and entropy can saturate (e.g. 100% / 0.00) on
-              wild-background or out-of-domain photos—use the Grad-CAM overlay to verify focus, or
-              retrain/calibrate with <code className="font-mono text-zinc-200">plant-classifier train</code>.
-            </div>
-          </div>
-        )}
 
         {result.is_uncertain && result.uncertainty_reason && (
           <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-amber-500/35 bg-amber-500/10 p-3 text-xs text-amber-200">
@@ -151,9 +172,11 @@ export function DiagnosisPanel({ result }: DiagnosisPanelProps) {
                 <div
                   className={`h-full rounded-full transition-all duration-300 ${
                     index === 0
-                      ? cand.is_healthy
-                        ? "bg-emerald-500"
-                        : "bg-rose-500"
+                      ? uncalibrated
+                        ? "bg-amber-500"
+                        : cand.is_healthy
+                          ? "bg-emerald-500"
+                          : "bg-rose-500"
                       : "bg-zinc-600"
                   }`}
                   style={{ width: `${Math.max(2, cand.confidence_pct)}%` }}
@@ -168,7 +191,9 @@ export function DiagnosisPanel({ result }: DiagnosisPanelProps) {
         <div className="mb-2 flex items-center gap-2">
           <Stethoscope className="h-4 w-4 text-emerald-400" />
           <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-300">
-            Agronomic Field Guide
+            {uncalibrated
+              ? "Reference Notes for Predicted Class (Verify Symptoms Visually)"
+              : "Agronomic Field Guide"}
           </h3>
         </div>
         <p className="text-xs leading-relaxed text-zinc-300">
@@ -176,7 +201,9 @@ export function DiagnosisPanel({ result }: DiagnosisPanelProps) {
           {pathology.symptoms}
         </p>
         <div className="mt-3">
-          <div className="text-xs font-semibold text-zinc-100">Recommended Actions</div>
+          <div className="text-xs font-semibold text-zinc-100">
+            {uncalibrated ? "Standard Management (If Confirmed)" : "Recommended Actions"}
+          </div>
           <ul className="mt-1.5 space-y-1.5 text-xs text-zinc-300">
             {pathology.management.map((step) => (
               <li key={step} className="flex items-start gap-2">
@@ -191,11 +218,23 @@ export function DiagnosisPanel({ result }: DiagnosisPanelProps) {
   );
 }
 
-function MetricTile({ label, value }: { label: string; value: string }) {
+function MetricTile({
+  label,
+  value,
+  muted = false,
+}: {
+  label: string;
+  value: string;
+  muted?: boolean;
+}) {
   return (
     <div className="rounded-xl border border-zinc-800/90 bg-zinc-950/60 px-3 py-2">
       <div className="text-[11px] text-zinc-400">{label}</div>
-      <div className="mt-0.5 font-mono text-base font-semibold tabular-nums text-zinc-100">
+      <div
+        className={`mt-0.5 font-mono text-base font-semibold tabular-nums ${
+          muted ? "text-amber-200" : "text-zinc-100"
+        }`}
+      >
         {value}
       </div>
     </div>

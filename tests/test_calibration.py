@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import importlib.util
 import io
 from pathlib import Path
 
 import numpy as np
+import pytest
+from fastapi.testclient import TestClient
 from PIL import Image
 
 from plant_classifier.calibration import (
@@ -18,6 +21,7 @@ from plant_classifier.calibration import (
 )
 from plant_classifier.config import load_config
 from plant_classifier.predictor import PlantDiseasePredictor
+from plant_classifier.server import create_app
 
 
 class _OverconfidentBackend:
@@ -101,3 +105,76 @@ def test_scale_probabilities_identity_at_temp_one() -> None:
     probs = np.array([[0.7, 0.2, 0.1]], dtype=np.float32)
     out = scale_probabilities(probs, 1.0)
     assert np.allclose(out, probs)
+
+
+def test_calibration_json_auto_discovered_from_disk_and_api(tmp_path: Path) -> None:
+    cal_path = tmp_path / "calibration.json"
+    save_calibration(
+        CalibrationProfile(
+            calibrated=True,
+            temperature=3.0,
+            nll_before=1.1,
+            nll_after=0.5,
+            source="validation_split",
+        ),
+        cal_path,
+    )
+
+    cfg = load_config()
+    cfg.model.calibration_path = cal_path
+    predictor = PlantDiseasePredictor(config=cfg, backend=_OverconfidentBackend())
+    assert predictor.calibration.calibrated is True
+    assert predictor.calibration.temperature == 3.0
+
+    app = create_app(config=cfg, predictor=predictor)
+    client = TestClient(app)
+    health = client.get("/api/health").json()
+    assert health["is_calibrated"] is True
+    assert health["temperature"] == 3.0
+
+    buf = io.BytesIO()
+    Image.new("RGB", (64, 64), (50, 140, 60)).save(buf, format="PNG")
+    res = client.post(
+        "/api/predict?explain=false",
+        files={"file": ("leaf.png", buf.getvalue(), "image/png")},
+    ).json()
+    assert res["is_calibrated"] is True
+    assert res["temperature"] == 3.0
+    assert res["confidence"] < 0.99
+
+
+@pytest.mark.skipif(
+    not (
+        importlib.util.find_spec("torch") is not None
+        and importlib.util.find_spec("h5py") is not None
+        and (Path(__file__).resolve().parents[1] / "model" / "Plant_Disease_Detection.h5").exists()
+    ),
+    reason="Real .h5 weights or torch+h5py not available",
+)
+def test_calibration_json_scales_real_h5_logits_end_to_end(tmp_path: Path) -> None:
+    cal_path = tmp_path / "calibration.json"
+    save_calibration(
+        CalibrationProfile(calibrated=True, temperature=4.0, source="e2e_test"),
+        cal_path,
+    )
+
+    cfg_uncal = load_config()
+    cfg_uncal.model.calibration_path = tmp_path / "missing.json"
+    pred_uncal = PlantDiseasePredictor(config=cfg_uncal, demo=False)
+
+    cfg_cal = load_config()
+    cfg_cal.model.calibration_path = cal_path
+    pred_cal = PlantDiseasePredictor(config=cfg_cal, demo=False)
+
+    buf = io.BytesIO()
+    Image.new("RGB", (224, 149), (80, 120, 65)).save(buf, format="PNG")
+    raw_bytes = buf.getvalue()
+
+    res_uncal = pred_uncal.predict(raw_bytes, include_explainability=False)
+    res_cal = pred_cal.predict(raw_bytes, include_explainability=False)
+
+    assert res_uncal.is_calibrated is False
+    assert res_cal.is_calibrated is True
+    assert res_cal.temperature == 4.0
+    assert res_cal.confidence < res_uncal.confidence
+    assert res_cal.normalized_entropy > res_uncal.normalized_entropy

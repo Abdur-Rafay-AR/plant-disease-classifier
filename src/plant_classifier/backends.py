@@ -118,6 +118,13 @@ class TorchH5Backend:
             out = self._model(torch.from_numpy(nchw)).cpu().numpy()
         return _ensure_probabilities(np.asarray(out, dtype=np.float32))
 
+    def predict_logits_batch(self, batch_tensor: np.ndarray) -> np.ndarray:
+        torch = self._torch
+        nchw = np.transpose(batch_tensor, (0, 3, 1, 2)).astype(np.float32)
+        with torch.no_grad():
+            logits = self._model.forward_logits(torch.from_numpy(nchw)).cpu().numpy()
+        return np.asarray(logits, dtype=np.float32)
+
     def explain(
         self,
         batch_tensor: np.ndarray,
