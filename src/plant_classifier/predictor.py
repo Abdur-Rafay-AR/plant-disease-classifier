@@ -10,6 +10,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from plant_classifier.backends import InferenceBackend, create_backend
+from plant_classifier.calibration import CalibrationProfile, load_calibration, scale_probabilities
 from plant_classifier.config import AppConfig, load_config
 from plant_classifier.gradcam import render_heatmap_overlay
 from plant_classifier.knowledge import DiseaseKnowledge, KnowledgeBase
@@ -50,6 +51,8 @@ class PredictionResult:
     latency_ms: float
     backend_name: str
     is_demo: bool
+    is_calibrated: bool
+    temperature: float
     image_width: int
     image_height: int
     image_format: str
@@ -76,6 +79,8 @@ class PredictionResult:
             "latency_ms": round(self.latency_ms, 2),
             "backend": self.backend_name,
             "is_demo": self.is_demo,
+            "is_calibrated": self.is_calibrated,
+            "temperature": round(self.temperature, 4),
             "image": {
                 "width": self.image_width,
                 "height": self.image_height,
@@ -97,10 +102,16 @@ class PlantDiseasePredictor:
         self,
         config: AppConfig | None = None,
         backend: InferenceBackend | None = None,
+        calibration: CalibrationProfile | None = None,
         demo: bool = False,
     ) -> None:
         self.config = config or load_config()
         self.backend = backend or create_backend(self.config, demo=demo)
+        self.calibration = calibration or (
+            CalibrationProfile(calibrated=False, temperature=1.0, source="demo")
+            if self.backend.is_demo
+            else load_calibration(self.config.resolve_path(self.config.model.calibration_path))
+        )
         self.idx_to_label = self._load_class_indices()
         self.knowledge = KnowledgeBase(
             self.config.resolve_path(self.config.disease_catalog_path)
@@ -128,7 +139,12 @@ class PlantDiseasePredictor:
         target_size = self.backend.input_size or self.config.model.input_size
         prep = preprocess_image(source, target_size=target_size)
 
-        probs = self.backend.predict_batch(prep.batch_tensor)[0]
+        raw_probs = self.backend.predict_batch(prep.batch_tensor)[0]
+        probs = (
+            scale_probabilities(raw_probs, self.calibration.temperature)
+            if self.calibration.calibrated and not self.backend.is_demo
+            else raw_probs
+        )
         k = max(1, min(top_k or self.config.prediction.top_k, len(probs)))
 
         sorted_indices = np.argsort(probs)[::-1]
@@ -189,6 +205,8 @@ class PlantDiseasePredictor:
             latency_ms=elapsed_ms,
             backend_name=self.backend.name,
             is_demo=self.backend.is_demo,
+            is_calibrated=self.calibration.calibrated and not self.backend.is_demo,
+            temperature=self.calibration.temperature if not self.backend.is_demo else 1.0,
             image_width=prep.original_width,
             image_height=prep.original_height,
             image_format=prep.original_format,

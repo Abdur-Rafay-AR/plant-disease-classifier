@@ -6,6 +6,10 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
+import numpy as np
+
+from plant_classifier.calibration import CalibrationProfile, fit_temperature, save_calibration
+
 
 @dataclass(slots=True)
 class TrainConfig:
@@ -19,6 +23,7 @@ class TrainConfig:
     finetune_epochs: int = 12
     learning_rate: float = 1e-3
     finetune_lr: float = 1e-4
+    label_smoothing: float = 0.05
     validation_split: float = 0.2
     seed: int = 42
 
@@ -110,9 +115,12 @@ def train_transfer_model(cfg: TrainConfig) -> dict[str, object]:
         ),
     ]
 
+    loss_fn = tf.keras.losses.CategoricalCrossentropy(
+        label_smoothing=cfg.label_smoothing
+    )
     model.compile(
         optimizer=tf.keras.optimizers.Adam(learning_rate=cfg.learning_rate),
-        loss="categorical_crossentropy",
+        loss=loss_fn,
         metrics=["accuracy"],
     )
     model.fit(train_ds, validation_data=val_ds, epochs=cfg.warmup_epochs, callbacks=callbacks)
@@ -125,7 +133,7 @@ def train_transfer_model(cfg: TrainConfig) -> dict[str, object]:
 
     model.compile(
         optimizer=tf.keras.optimizers.Adam(learning_rate=cfg.finetune_lr),
-        loss="categorical_crossentropy",
+        loss=loss_fn,
         metrics=["accuracy"],
     )
     history = model.fit(
@@ -138,6 +146,27 @@ def train_transfer_model(cfg: TrainConfig) -> dict[str, object]:
     h5_path = cfg.output_dir / "Plant_Disease_Detection.h5"
     model.save(h5_path)
 
+    # Fit post-hoc temperature scaling on unaugmented validation split
+    val_probs = []
+    val_labels = []
+    for batch_x, batch_y in val_ds:
+        val_probs.append(model.predict(batch_x, verbose=0))
+        val_labels.append(batch_y.numpy())
+    probs_arr = np.concatenate(val_probs, axis=0)
+    labels_arr = np.concatenate(val_labels, axis=0)
+    log_probs = np.log(np.clip(probs_arr, 1e-12, 1.0))
+    temp, nll_before, nll_after = fit_temperature(log_probs, labels_arr)
+    cal_path = save_calibration(
+        CalibrationProfile(
+            calibrated=True,
+            temperature=temp,
+            nll_before=nll_before,
+            nll_after=nll_after,
+            source="validation_split",
+        ),
+        cfg.output_dir / "calibration.json",
+    )
+
     # Write idx -> class_name mapping matching PlantDiseasePredictor expectations
     idx_map = {str(idx): name for idx, name in enumerate(class_names)}
     indices_path = cfg.assets_dir / "class_indices.json"
@@ -147,6 +176,10 @@ def train_transfer_model(cfg: TrainConfig) -> dict[str, object]:
     return {
         "keras_model": str(best_keras),
         "h5_model": str(h5_path),
+        "calibration": str(cal_path),
+        "temperature": round(temp, 4),
+        "nll_before": round(nll_before, 4),
+        "nll_after": round(nll_after, 4),
         "class_indices": str(indices_path),
         "num_classes": num_classes,
         "best_val_accuracy": round(float(best_val_acc), 4),

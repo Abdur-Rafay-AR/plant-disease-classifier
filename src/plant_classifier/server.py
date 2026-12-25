@@ -54,6 +54,10 @@ def create_app(
             "version": __version__,
             "backend": active_predictor.backend.name,
             "is_demo": active_predictor.backend.is_demo,
+            "is_calibrated": (
+                active_predictor.calibration.calibrated and not active_predictor.backend.is_demo
+            ),
+            "temperature": active_predictor.calibration.temperature,
             "num_classes": len(active_predictor.idx_to_label),
             "input_size": list(active_predictor.backend.input_size),
             "thresholds": {

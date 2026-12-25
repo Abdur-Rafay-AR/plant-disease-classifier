@@ -30,6 +30,7 @@ def find_project_root(start: Path | None = None) -> Path:
 class ModelConfig:
     path: Path = Path("model/Plant_Disease_Detection.h5")
     onnx_path: Path = Path("model/Plant_Disease_Detection.onnx")
+    calibration_path: Path = Path("model/calibration.json")
     input_size: tuple[int, int] = (224, 224)
     num_classes: int = 38
     download_url: str = DEFAULT_DOWNLOAD_URL
@@ -88,6 +89,7 @@ def load_config(config_path: str | Path | None = None) -> AppConfig:
         cfg.model = ModelConfig(
             path=Path(model_raw.get("path", cfg.model.path)),
             onnx_path=Path(model_raw.get("onnx_path", cfg.model.onnx_path)),
+            calibration_path=Path(model_raw.get("calibration_path", cfg.model.calibration_path)),
             input_size=_as_tuple_size(model_raw.get("input_size", cfg.model.input_size)),
             num_classes=int(model_raw.get("num_classes", cfg.model.num_classes)),
             download_url=str(model_raw.get("download_url", cfg.model.download_url)),

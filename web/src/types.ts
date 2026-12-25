@@ -3,6 +3,8 @@ export interface HealthStatus {
   version: string;
   backend: string;
   is_demo: boolean;
+  is_calibrated: boolean;
+  temperature: number;
   num_classes: number;
   input_size: [number, number];
   thresholds: {
@@ -53,6 +55,8 @@ export interface PredictionResponse {
   latency_ms: number;
   backend: string;
   is_demo: boolean;
+  is_calibrated: boolean;
+  temperature: number;
   image: {
     width: number;
     height: number;

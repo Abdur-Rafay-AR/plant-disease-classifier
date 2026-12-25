@@ -34,7 +34,14 @@ Most PlantVillage demos are thin Streamlit wrappers around `argmax(model.predict
 - **Visual Explainability**: Grad-CAM activation heatmaps over the final convolutional feature map for Keras models (and batched occlusion saliency for ONNX), inspectable via an interactive **Split Wipe Slider**, **Opacity Overlay**, or **Side-by-Side** view.
 - **Uncertainty & Out-of-Distribution Guard**: Flags low-certainty scans whenever top-1 confidence `< 60%`, top-2 margin `< 15%`, or normalized entropy `> 0.55`.
 - **38-Class Pathology Catalog** ([`assets/disease_catalog.json`](assets/disease_catalog.json)): Maps every PlantVillage label to its causal pathogen, pathogen class (`Fungal`, `Bacterial`, `Oomycete`, `Viral`, `Pest`), severity rating, visual symptoms, and recommended field actions.
-- **Reproducible Transfer-Learning Pipeline**: Two-stage `MobileNetV2` / `EfficientNetB0` training in [`src/plant_classifier/train.py`](src/plant_classifier/train.py) with unaugmented validation splits and consistent `{idx: class_name}` index generation.
+- **Reproducible Transfer-Learning Pipeline**: Two-stage `MobileNetV2` / `EfficientNetB0` training in [`src/plant_classifier/train.py`](src/plant_classifier/train.py) with unaugmented validation splits, label smoothing, automatic post-hoc **temperature scaling** (`model/calibration.json`), and consistent `{idx: class_name}` index generation.
+
+---
+
+## Known Limitations & Calibration
+
+- **Uncalibrated Upstream Weights**: The default downloadable weights (`Plant_Disease_Detection.h5`) are trained on the **PlantVillage** dataset (clean, uniform lab-background leaf images) without temperature scaling or label smoothing. On wild-background, busy-foliage, or out-of-distribution photos, raw softmax scores can saturate to **`100.0%` / `0.00` entropy** even when the prediction is uncertain or wrong.
+- **Honest Uncertainty Reporting**: Until a `model/calibration.json` profile is generated (automatically produced by `plant-classifier train` via NLL-minimizing temperature scaling on the unaugmented validation split), the UI, CLI, and `/api/health` explicitly surface **`Uncalibrated`** status and label scores as **Raw Softmax** rather than calibrated probabilities. Use the Grad-CAM overlay to visually inspect whether the model is attending to actual lesions.
 
 ---
 

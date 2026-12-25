@@ -87,18 +87,36 @@ export function Header({
 
         <div className="flex items-center gap-2.5">
           {health ? (
-            <div
-              className={`flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium ${
-                health.is_demo
-                  ? "border-amber-500/30 bg-amber-500/10 text-amber-300"
-                  : "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
-              }`}
-              title={`Input ${health.input_size.join("×")} · ${health.num_classes} classes`}
-            >
-              <Activity className="h-3.5 w-3.5" />
-              <span className="font-mono">
-                {health.is_demo ? "DEMO SIMULATOR" : health.backend}
-              </span>
+            <div className="flex items-center gap-2">
+              <div
+                className={`flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium ${
+                  health.is_demo
+                    ? "border-amber-500/30 bg-amber-500/10 text-amber-300"
+                    : "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
+                }`}
+                title={`Input ${health.input_size.join("×")} · ${health.num_classes} classes`}
+              >
+                <Activity className="h-3.5 w-3.5" />
+                <span className="font-mono">
+                  {health.is_demo ? "DEMO SIMULATOR" : health.backend}
+                </span>
+              </div>
+              {!health.is_demo && (
+                <span
+                  className={`rounded-full border px-2.5 py-1 font-mono text-[11px] ${
+                    health.is_calibrated
+                      ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
+                      : "border-amber-500/30 bg-amber-500/10 text-amber-300"
+                  }`}
+                  title={
+                    health.is_calibrated
+                      ? `Temperature-scaled (T=${health.temperature.toFixed(2)})`
+                      : "Upstream weights are uncalibrated; raw softmax may saturate on wild photos"
+                  }
+                >
+                  {health.is_calibrated ? `T=${health.temperature.toFixed(2)}` : "Uncalibrated"}
+                </span>
+              )}
             </div>
           ) : (
             <div className="rounded-full border border-zinc-800 bg-zinc-900 px-3 py-1 text-xs text-zinc-400">

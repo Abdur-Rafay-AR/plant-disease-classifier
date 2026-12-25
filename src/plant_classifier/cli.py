@@ -95,16 +95,22 @@ def predict(
         if result.knowledge.is_healthy
         else "[bold red]DISEASE DETECTED[/bold red]"
     )
+    cal_note = (
+        f"Calibrated (T={result.temperature:.2f})"
+        if result.is_calibrated
+        else "[yellow]Uncalibrated upstream weights[/yellow]"
+    )
+    score_label = "Confidence" if result.is_calibrated else "Softmax Score"
     console.print(
         Panel(
             f"{status}\n"
             f"[bold]Diagnosis:[/bold] {result.knowledge.display_name}\n"
             f"[bold]Pathogen:[/bold]  {result.knowledge.pathogen} "
             f"({result.knowledge.pathogen_type})\n"
-            f"[bold]Confidence:[/bold] {result.confidence * 100:.2f}%  |  "
+            f"[bold]{score_label}:[/bold] {result.confidence * 100:.2f}%  |  "
             f"[bold]Margin:[/bold] {result.margin * 100:.1f}%  |  "
             f"[bold]Latency:[/bold] {result.latency_ms:.1f} ms\n"
-            f"[bold]Backend:[/bold]   {result.backend_name}",
+            f"[bold]Backend:[/bold]   {result.backend_name} ({cal_note})",
             title="Diagnostic Summary",
             border_style="green" if result.knowledge.is_healthy else "red",
         )
@@ -276,7 +282,14 @@ def doctor() -> None:
         "[green]OK[/green]" if ort_ok else "[yellow]MISSING[/yellow]",
         "Optional lightweight CPU inference",
     )
+    cal_path = cfg.resolve_path(cfg.model.calibration_path)
+    cal_exists = cal_path.exists()
     table.add_row("Keras model (.h5)", model_status, str(model_path))
+    table.add_row(
+        "Calibration profile",
+        "[green]CALIBRATED[/green]" if cal_exists else "[yellow]UNCALIBRATED[/yellow]",
+        str(cal_path) if cal_exists else "T=1.0 (uncalibrated PlantVillage weights)",
+    )
     table.add_row(
         "ONNX model",
         "[green]OK[/green]" if onnx_path.exists() else "[dim]Not present[/dim]",

@@ -2,6 +2,7 @@ import {
   AlertTriangle,
   CheckCircle2,
   Download,
+  Info,
   Microscope,
   ShieldAlert,
   Stethoscope,
@@ -89,11 +90,30 @@ export function DiagnosisPanel({ result }: DiagnosisPanelProps) {
         </div>
 
         <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <MetricTile label="Confidence" value={`${result.confidence_pct.toFixed(1)}%`} />
+          <MetricTile
+            label={result.is_calibrated ? "Confidence" : "Raw Softmax"}
+            value={`${result.confidence_pct.toFixed(1)}%`}
+          />
           <MetricTile label="Top-2 Margin" value={`${(result.margin * 100).toFixed(1)}%`} />
-          <MetricTile label="Norm. Entropy" value={result.normalized_entropy.toFixed(2)} />
+          <MetricTile
+            label={result.is_calibrated ? "Norm. Entropy" : "Raw Entropy"}
+            value={result.normalized_entropy.toFixed(2)}
+          />
           <MetricTile label="Latency" value={`${result.latency_ms.toFixed(0)} ms`} />
         </div>
+
+        {!result.is_calibrated && !result.is_demo && (
+          <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-zinc-700/80 bg-zinc-900/80 p-3 text-xs text-zinc-300">
+            <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+            <div>
+              <span className="font-semibold text-amber-300">Uncalibrated Upstream Weights: </span>
+              The shipped PlantVillage CNN was trained on uniform lab-background leaf photos without
+              temperature scaling. Raw softmax and entropy can saturate (e.g. 100% / 0.00) on
+              wild-background or out-of-domain photos—use the Grad-CAM overlay to verify focus, or
+              retrain/calibrate with <code className="font-mono text-zinc-200">plant-classifier train</code>.
+            </div>
+          </div>
+        )}
 
         {result.is_uncertain && result.uncertainty_reason && (
           <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-amber-500/35 bg-amber-500/10 p-3 text-xs text-amber-200">

@@ -2,6 +2,7 @@
   "model": {
     "path": "model/Plant_Disease_Detection.h5",
     "onnx_path": "model/Plant_Disease_Detection.onnx",
+    "calibration_path": "model/calibration.json",
     "input_size": [224, 224],
     "num_classes": 38,
     "download_url": "https://media.githubusercontent.com/media/Mukku27/Plant_Disease_Detection/main/App/Trained_model/Plant_Disease_Detection.h5",
