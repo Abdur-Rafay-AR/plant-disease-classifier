@@ -166,13 +166,18 @@ def _build_torch_from_keras_h5(
             return x.permute(0, 2, 3, 1).contiguous().reshape(x.shape[0], -1)
 
     class _SequentialCNN(nn.Module):
-        def __init__(self, ops: list[object], last_conv: object) -> None:
+        def __init__(self, ops: list[object], last_conv: object, has_softmax: bool) -> None:
             super().__init__()
-            self.net = nn.Sequential(*ops)
+            self.logits_net = nn.Sequential(*ops[:-1]) if has_softmax else nn.Sequential(*ops)
+            self.tail = ops[-1] if has_softmax else None
             self.last_conv = last_conv
 
+        def forward_logits(self, x: object) -> object:
+            return self.logits_net(x)
+
         def forward(self, x: object) -> object:
-            return self.net(x)
+            logits = self.logits_net(x)
+            return self.tail(logits) if self.tail is not None else logits
 
     with h5py.File(str(model_path), "r") as fh:
         raw_cfg = fh.attrs.get("model_config")
@@ -272,7 +277,8 @@ def _build_torch_from_keras_h5(
             else:
                 raise BackendUnavailableError(f"Unsupported Keras layer in TorchH5Backend: {cls}")
 
-    return _SequentialCNN(ops, last_conv), input_size
+    has_softmax = bool(ops) and isinstance(ops[-1], nn.Softmax)
+    return _SequentialCNN(ops, last_conv, has_softmax), input_size
 
 
 class OnnxBackend:

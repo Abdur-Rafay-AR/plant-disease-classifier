@@ -1,5 +1,5 @@
 import { Columns2, Eye, Layers, Sparkles } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { PredictionResponse } from "../types";
 
 type ViewMode = "split" | "overlay" | "side";
@@ -14,9 +14,21 @@ export function SpecimenViewer({ previewUrl, result, loading }: SpecimenViewerPr
   const [mode, setMode] = useState<ViewMode>("split");
   const [splitPct, setSplitPct] = useState(50);
   const [overlayAlpha, setOverlayAlpha] = useState(85);
+  const [dragging, setDragging] = useState(false);
+  const splitBoxRef = useRef<HTMLDivElement | null>(null);
 
   const overlayUrl = result?.explainability.overlay_data_url ?? null;
+  const heatmapUrl = result?.explainability.heatmap_data_url ?? null;
   const explainMethod = result?.explainability.method ?? null;
+
+  const updateSplitFromPointer = (clientX: number) => {
+    const el = splitBoxRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    if (rect.width <= 0) return;
+    const pct = Math.round(Math.min(100, Math.max(0, ((clientX - rect.left) / rect.width) * 100)));
+    setSplitPct(pct);
+  };
 
   return (
     <div className="rounded-2xl border border-zinc-800/90 bg-[#101714] p-4 shadow-lg">
@@ -60,7 +72,7 @@ export function SpecimenViewer({ previewUrl, result, loading }: SpecimenViewerPr
         )}
       </div>
 
-      <div className="relative overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950/70">
+      <div className="relative overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950/80">
         {loading && (
           <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-zinc-950/75 backdrop-blur-xs">
             <div className="h-7 w-7 animate-spin rounded-full border-2 border-emerald-500 border-t-transparent" />
@@ -71,15 +83,15 @@ export function SpecimenViewer({ previewUrl, result, loading }: SpecimenViewerPr
         )}
 
         {!overlayUrl || mode === "overlay" ? (
-          <div className="relative flex aspect-square max-h-[420px] w-full items-center justify-center">
+          <div className="relative flex w-full items-center justify-center">
             <img
               src={previewUrl}
               alt="Uploaded leaf specimen"
-              className="h-full w-full object-contain"
+              className="block max-h-[420px] w-full object-contain"
             />
-            {overlayUrl && (
+            {(heatmapUrl || overlayUrl) && (
               <img
-                src={overlayUrl}
+                src={heatmapUrl ?? overlayUrl ?? undefined}
                 alt="Activation heatmap overlay"
                 style={{ opacity: overlayAlpha / 100 }}
                 className="pointer-events-none absolute inset-0 h-full w-full object-contain transition-opacity"
@@ -87,11 +99,25 @@ export function SpecimenViewer({ previewUrl, result, loading }: SpecimenViewerPr
             )}
           </div>
         ) : mode === "split" ? (
-          <div className="relative aspect-square max-h-[420px] w-full select-none">
+          <div
+            ref={splitBoxRef}
+            onPointerDown={(e) => {
+              setDragging(true);
+              e.currentTarget.setPointerCapture(e.pointerId);
+              updateSplitFromPointer(e.clientX);
+            }}
+            onPointerMove={(e) => {
+              if (dragging) updateSplitFromPointer(e.clientX);
+            }}
+            onPointerUp={() => setDragging(false)}
+            onPointerCancel={() => setDragging(false)}
+            className="relative w-full cursor-ew-resize select-none"
+          >
             <img
               src={previewUrl}
               alt="Original leaf specimen"
-              className="h-full w-full object-contain"
+              draggable={false}
+              className="block max-h-[420px] w-full object-contain"
             />
             <div
               className="pointer-events-none absolute inset-0 overflow-hidden"
@@ -100,13 +126,18 @@ export function SpecimenViewer({ previewUrl, result, loading }: SpecimenViewerPr
               <img
                 src={overlayUrl}
                 alt="Grad-CAM lesion attribution"
-                className="h-full w-full object-contain"
+                draggable={false}
+                className="block h-full w-full object-contain"
               />
             </div>
             <div
               className="pointer-events-none absolute inset-y-0 w-0.5 bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.9)]"
               style={{ left: `${splitPct}%` }}
-            />
+            >
+              <div className="absolute top-1/2 left-1/2 flex h-7 w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-emerald-300 bg-zinc-950/90 text-[10px] font-bold text-emerald-300 shadow">
+                ⇄
+              </div>
+            </div>
             <span className="pointer-events-none absolute top-2 left-2 rounded bg-zinc-950/80 px-2 py-0.5 font-mono text-[10px] text-zinc-300">
               Original
             </span>
@@ -116,21 +147,21 @@ export function SpecimenViewer({ previewUrl, result, loading }: SpecimenViewerPr
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-2 p-2">
-            <div className="relative aspect-square overflow-hidden rounded-lg bg-zinc-900">
+            <div className="relative overflow-hidden rounded-lg bg-zinc-900">
               <img
                 src={previewUrl}
                 alt="Original leaf"
-                className="h-full w-full object-contain"
+                className="block max-h-[340px] w-full object-contain"
               />
               <span className="absolute bottom-2 left-2 rounded bg-zinc-950/80 px-2 py-0.5 font-mono text-[10px] text-zinc-300">
                 Original
               </span>
             </div>
-            <div className="relative aspect-square overflow-hidden rounded-lg bg-zinc-900">
+            <div className="relative overflow-hidden rounded-lg bg-zinc-900">
               <img
                 src={overlayUrl}
                 alt="Heatmap overlay"
-                className="h-full w-full object-contain"
+                className="block max-h-[340px] w-full object-contain"
               />
               <span className="absolute bottom-2 left-2 rounded bg-zinc-950/80 px-2 py-0.5 font-mono text-[10px] text-emerald-300">
                 Attribution

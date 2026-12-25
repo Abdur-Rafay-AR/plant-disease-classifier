@@ -98,7 +98,7 @@ def test_real_plant_disease_h5_end_to_end() -> None:
     assert predictor.backend.input_size == (224, 224)
 
     buf = io.BytesIO()
-    Image.new("RGBA", (300, 260), (42, 138, 48, 255)).save(buf, format="PNG")
+    Image.new("RGBA", (320, 160), (42, 138, 48, 255)).save(buf, format="PNG")
     result = predictor.predict(buf.getvalue(), include_explainability=True, top_k=5)
 
     assert len(result.top_predictions) == 5
@@ -106,3 +106,15 @@ def test_real_plant_disease_h5_end_to_end() -> None:
     assert result.explainability_method == "gradcam"
     assert result.overlay_data_url is not None
     assert result.overlay_data_url.startswith("data:image/png;base64,")
+
+    import base64
+
+    raw_overlay = base64.b64decode(result.overlay_data_url.split(",", 1)[1])
+    overlay_img = Image.open(io.BytesIO(raw_overlay))
+    assert overlay_img.size == (320, 160)
+
+    assert result.heatmap_data_url is not None
+    raw_hm = base64.b64decode(result.heatmap_data_url.split(",", 1)[1])
+    hm_img = Image.open(io.BytesIO(raw_hm))
+    assert hm_img.mode == "RGBA"
+    assert hm_img.size == (320, 160)

@@ -31,24 +31,33 @@ def _turbo_colormap(heatmap: np.ndarray) -> np.ndarray:
 
 
 def render_heatmap_overlay(
-    resized_rgb: Image.Image,
+    display_rgb: Image.Image,
     heatmap_2d: np.ndarray,
-    alpha: float = 0.48,
+    alpha: float = 0.62,
+    activation_floor: float = 0.22,
 ) -> tuple[str, str]:
-    """Blend a [0, 1] heatmap over the leaf image; return (overlay_b64, heatmap_b64)."""
-    w, h = resized_rgb.size
+    """Blend a [0, 1] heatmap over display_rgb preserving aspect ratio and crisp background."""
+    w, h = display_rgb.size
     hm_img = Image.fromarray(np.clip(heatmap_2d * 255.0, 0, 255).astype(np.uint8), mode="L")
     hm_bicubic = hm_img.resize((w, h), Image.Resampling.BICUBIC)
     hm_resized = np.asarray(hm_bicubic, dtype=np.float32) / 255.0
 
-    colored = _turbo_colormap(hm_resized)
-    base_arr = np.asarray(resized_rgb, dtype=np.float32)
+    # Zero out sub-threshold activations so non-lesion background stays uncolored
+    salient = np.clip((hm_resized - activation_floor) / max(1e-5, 1.0 - activation_floor), 0.0, 1.0)
+    salient = salient**1.15
 
-    # Weight alpha smoothly by activation strength so background stays crisp
-    pixel_alpha = alpha * np.clip(hm_resized[..., None] * 1.15, 0.12, 1.0)
+    colored = _turbo_colormap(hm_resized)
+    base_arr = np.asarray(display_rgb, dtype=np.float32)
+
+    pixel_alpha = alpha * salient[..., None]
     blended = (1.0 - pixel_alpha) * base_arr + pixel_alpha * colored.astype(np.float32)
     overlay_img = Image.fromarray(np.clip(blended, 0, 255).astype(np.uint8), mode="RGB")
-    heatmap_img = Image.fromarray(colored, mode="RGB")
+
+    # Emit transparent RGBA heatmap for optional pure-layer compositing
+    rgba_arr = np.zeros((h, w, 4), dtype=np.uint8)
+    rgba_arr[:, :, :3] = colored
+    rgba_arr[:, :, 3] = np.clip(salient * 220.0, 0, 255).astype(np.uint8)
+    heatmap_img = Image.fromarray(rgba_arr, mode="RGBA")
 
     return _encode_png_data_url(overlay_img), _encode_png_data_url(heatmap_img)
 
@@ -140,8 +149,13 @@ def compute_torch_gradcam(
         model.zero_grad(set_to_none=True)
         nchw = np.transpose(batch_tensor, (0, 3, 1, 2)).astype(np.float32)
         tensor = torch.from_numpy(nchw).requires_grad_(True)
-        logits_or_probs = model(tensor)
-        score = logits_or_probs[0, class_index]
+        # Backprop from pre-softmax logits to avoid vanishing gradients at high confidence
+        logits = (
+            model.forward_logits(tensor)
+            if hasattr(model, "forward_logits")
+            else model(tensor)
+        )
+        score = logits[0, class_index]
         score.backward()
 
         if not activations or not gradients:

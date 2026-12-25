@@ -174,7 +174,7 @@ class PlantDiseasePredictor:
                 prep.batch_tensor, best_idx, best_prob
             )
             if heatmap is not None:
-                overlay_url, heatmap_url = render_heatmap_overlay(prep.resized_rgb, heatmap)
+                overlay_url, heatmap_url = render_heatmap_overlay(prep.display_rgb, heatmap)
 
         elapsed_ms = (time.perf_counter() - started) * 1000.0
         return PredictionResult(

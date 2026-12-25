@@ -17,6 +17,7 @@ ImageSource = str | Path | bytes | BinaryIO | Image.Image
 class PreprocessedImage:
     batch_tensor: np.ndarray  # shape (1, H, W, 3), dtype float32 in [0, 1]
     resized_rgb: Image.Image
+    display_rgb: Image.Image
     original_width: int
     original_height: int
     original_format: str
@@ -72,16 +73,24 @@ def load_rgb_image(source: ImageSource) -> tuple[Image.Image, str, str]:
 def preprocess_image(
     source: ImageSource,
     target_size: tuple[int, int] = (224, 224),
+    max_display_dim: int = 960,
 ) -> PreprocessedImage:
-    """Load, convert to RGB, resize, and normalize into a NCHW-free float32 NHWC batch."""
+    """Load, convert to RGB, resize, and normalize into a float32 NHWC batch."""
     rgb, orig_fmt, orig_mode = load_rgb_image(source)
     orig_w, orig_h = rgb.size
+    if max(orig_w, orig_h) > max_display_dim:
+        display_rgb = rgb.copy()
+        display_rgb.thumbnail((max_display_dim, max_display_dim), Image.Resampling.LANCZOS)
+    else:
+        display_rgb = rgb
+
     resized = rgb.resize(target_size, Image.Resampling.BILINEAR)
     arr = np.asarray(resized, dtype=np.float32) / 255.0
     batch = np.expand_dims(arr, axis=0)
     return PreprocessedImage(
         batch_tensor=batch,
         resized_rgb=resized,
+        display_rgb=display_rgb,
         original_width=orig_w,
         original_height=orig_h,
         original_format=orig_fmt,
