@@ -48,7 +48,7 @@
     "severity": "None",
     "symptoms": "Vibrant green foliage free of mummy berry blight, scorch rings, or mosaic mottling.",
     "management": [
-      "Keep soil pH acidic (4.5–5.5) and mulch root zones with pine bark.",
+      "Keep soil pH acidic (4.5-5.5) and mulch root zones with pine bark.",
       "Inspect new shoot tips weekly during bloom."
     ]
   },
@@ -79,9 +79,9 @@
     "severity": "High",
     "symptoms": "Rectangular, matchstick-shaped gray-tan lesions strictly bounded by parallel leaf veins.",
     "management": [
-      "Rotate out of continuous corn for at least 1–2 seasons and incorporate crop residue.",
+      "Rotate out of continuous corn for at least 1-2 seasons and incorporate crop residue.",
       "Select hybrids with strong Gray Leaf Spot resistance ratings.",
-      "Consider targeted strobilurin/triazole fungicide at VT–R1 if lower-canopy pressure is high."
+      "Consider targeted strobilurin/triazole fungicide at VT-R1 if lower-canopy pressure is high."
     ]
   },
   "Corn_(maize)___Common_rust_": {
@@ -91,7 +91,7 @@
     "symptoms": "Cinnamon-brown pustules (uredinia) scattered across both upper and lower leaf surfaces that rupture the epidermis.",
     "management": [
       "Prioritize resistant sweet and field corn hybrids.",
-      "Scout early-planted or late-planted stands during cool, humid weather (15–25 °C).",
+      "Scout early-planted or late-planted stands during cool, humid weather (15-25 °C).",
       "Apply foliar fungicide only if pustules appear on upper leaves before silking."
     ]
   },
@@ -99,7 +99,7 @@
     "pathogen": "Exserohilum turcicum",
     "pathogen_type": "Fungal",
     "severity": "High",
-    "symptoms": "Long, elliptical, cigar-shaped grayish-green to tan lesions (2.5–15 cm) not restricted by leaf veins.",
+    "symptoms": "Long, elliptical, cigar-shaped grayish-green to tan lesions (2.5-15 cm) not restricted by leaf veins.",
     "management": [
       "Use hybrids carrying Ht resistance genes suited to local pathogen races.",
       "Rotate crops and manage surface residue in high-risk fields.",
@@ -199,7 +199,7 @@
     "management": [
       "Use certified pathogen-free or hot-water-treated seed and clean transplants.",
       "Avoid working in fields while foliage is wet with dew or rain.",
-      "Rotate solanaceous crops for 2–3 years and apply fixed copper + mancozeb tank mixes."
+      "Rotate solanaceous crops for 2-3 years and apply fixed copper + mancozeb tank mixes."
     ]
   },
   "Pepper,_bell___healthy": {
@@ -218,8 +218,8 @@
     "severity": "Moderate",
     "symptoms": "Dark brown lesions with concentric 'bullseye' rings and yellow chlorotic halos, starting on older lower leaves.",
     "management": [
-      "Maintain adequate nitrogen and potassium fertility—stressed plants succumb faster.",
-      "Rotate away from potato/tomato for 2–3 years and eliminate volunteer hosts.",
+      "Maintain adequate nitrogen and potassium fertility, as stressed plants succumb faster.",
+      "Rotate away from potato/tomato for 2-3 years and eliminate volunteer hosts.",
       "Apply protectant fungicides prior to row closure when lower leaves show early rings."
     ]
   },
@@ -231,7 +231,7 @@
     "management": [
       "Destroy infected cull piles and volunteer potato plants immediately.",
       "Apply oomycete-specific fungicides immediately during cool, wet weather.",
-      "Kill vines 2–3 weeks before harvest if late blight is active to protect tubers."
+      "Kill vines 2-3 weeks before harvest if late blight is active to protect tubers."
     ]
   },
   "Potato___healthy": {
@@ -313,7 +313,7 @@
     "severity": "Moderate",
     "symptoms": "Dark concentric 'target-board' rings surrounded by yellow chlorotic halos, progressing upward from the oldest leaves.",
     "management": [
-      "Mulch soil base and prune lowest 20–30 cm of foliage to block soil splash.",
+      "Mulch soil base and prune lowest 20-30 cm of foliage to block soil splash.",
       "Stake or cage plants to improve canopy airflow.",
       "Apply preventive fungicides (chlorothalonil or copper) at early lower-leaf symptoms."
     ]
@@ -344,7 +344,7 @@
     "pathogen": "Septoria lycopersici",
     "pathogen_type": "Fungal",
     "severity": "High",
-    "symptoms": "Dense clusters of small circular spots (2–5 mm) with dark brown borders and tan-gray centers dotted with black pycnidia.",
+    "symptoms": "Dense clusters of small circular spots (2-5 mm) with dark brown borders and tan-gray centers dotted with black pycnidia.",
     "management": [
       "Remove infected lower leaves promptly and mulch beneath plants.",
       "Control solanaceous weeds (e.g., horsenettle, nightshade) around field margins.",
@@ -379,7 +379,7 @@
     "severity": "Critical",
     "symptoms": "Severe upward cupping/curling of small, thick, leathery leaves with pronounced yellowing along leaf margins and stunted growth.",
     "management": [
-      "Rogue and bag infected plants early—viral infections cannot be cured chemically.",
+      "Rogue and bag infected plants early; viral infections cannot be cured chemically.",
       "Manage silverleaf whitefly (Bemisia tabaci) vectors with reflective mulches and fine netting.",
       "Plant Ty-gene resistant tomato cultivars in endemic regions."
     ]

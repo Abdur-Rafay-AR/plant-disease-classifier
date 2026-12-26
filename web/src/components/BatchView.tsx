@@ -219,13 +219,13 @@ export function BatchView() {
                       )}
                     </td>
                     <td className="px-4 py-2.5 text-right font-mono tabular-nums text-zinc-200">
-                      {item.error ? "—" : `${item.confidence_pct.toFixed(1)}%`}
+                      {item.error ? "-" : `${item.confidence_pct.toFixed(1)}%`}
                     </td>
                     <td className="px-4 py-2.5 text-right font-mono tabular-nums text-zinc-400">
-                      {item.error ? "—" : `${(item.margin * 100).toFixed(1)}%`}
+                      {item.error ? "-" : `${(item.margin * 100).toFixed(1)}%`}
                     </td>
                     <td className="px-4 py-2.5 text-right font-mono tabular-nums text-zinc-400">
-                      {item.error ? "—" : `${item.latency_ms.toFixed(0)} ms`}
+                      {item.error ? "-" : `${item.latency_ms.toFixed(0)} ms`}
                     </td>
                   </tr>
                 ))}

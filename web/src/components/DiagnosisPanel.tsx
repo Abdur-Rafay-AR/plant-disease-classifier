@@ -49,12 +49,12 @@ export function DiagnosisPanel({ result }: DiagnosisPanelProps) {
           <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-400" />
           <div>
             <div className="text-sm font-bold tracking-tight text-amber-300">
-              Uncalibrated Model — Scores Are Not Reliable Confidence Signals
+              Uncalibrated Model: Scores Are Not Reliable Confidence Signals
             </div>
             <p className="mt-1 leading-relaxed text-amber-100/90">
               The shipped PlantVillage weights were trained on uniform lab-background leaves without
-              temperature scaling and can output 96–100% raw softmax scores even on blurry noise or
-              off-domain photos. Treat the class below as an unverified candidate match—inspect the
+              temperature scaling and can output 96-100% raw softmax scores even on blurry noise or
+              off-domain photos. Treat the class below as an unverified candidate match. Inspect the
               Grad-CAM overlay or calibrate/retrain with{" "}
               <code className="rounded bg-black/35 px-1.5 py-0.5 font-mono text-amber-200">
                 plant-classifier train

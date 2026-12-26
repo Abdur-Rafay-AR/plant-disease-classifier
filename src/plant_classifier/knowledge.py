@@ -77,7 +77,7 @@ class KnowledgeBase:
 
     def get(self, raw_class: str) -> DiseaseKnowledge:
         crop, condition, is_healthy = parse_class_label(raw_class)
-        display_name = f"{crop} — {condition}"
+        display_name = f"{crop}: {condition}"
         entry = self._catalog.get(raw_class, {})
 
         default_type = "Healthy" if is_healthy else "Unknown"
